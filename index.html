@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartClass AI - Hệ thống quản lý lớp 12 thông minh</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+        select{
+            background:#1e3a8a;
+            color:#fff;
+            border:1px solid #1e40af;
+            padding:6px 10px;
+             border-radius:8px;
+            font-weight:500;
+             }
+
+        select option{
+            background:white;
+            color:black;
+            }
+        * { font-family: 'Be Vietnam Pro', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 50%, #1b263b 100%); }
+        .card-gradient { background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%); }
+        .heat-red { background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); }
+        .heat-yellow { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .heat-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .glow-effect { box-shadow: 0 0 40px rgba(59, 130, 246, 0.3); }
+        .pulse-warning { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 20px 10px rgba(239, 68, 68, 0.2); }
+        }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .tab-active { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 3px; }
+        .stat-card { backdrop-filter: blur(10px); }
+        .ai-typing::after {
+            content: '▋';
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+ </head>
+ <body class="h-full gradient-bg text-white overflow-auto">
+  <div id="app" class="min-h-full">
+   <!-- Header -->
+   <header class="bg-black/20 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-4">
+       <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-2xl font-bold shadow-lg">
+        🎓
+       </div>
+       <div>
+        <h1 id="app-title" class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">SmartClass AI</h1>
+        <p id="class-info" class="text-sm text-gray-400">Lớp 12A9 - THPT Ea Súp | Sĩ số: 40</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-4">
+       <div class="hidden md:flex items-center gap-2 bg-white/10 rounded-full px-4 py-2">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> <span class="text-sm">AI Đang hoạt động</span>
+       </div><button onclick="openAddStudentModal()" class="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2"> <span>➕</span> Thêm HS </button>
+      </div>
+     </div>
+    </div>
+   </header><!-- Navigation Tabs -->
+   <nav class="bg-black/10 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4">
+     <div class="flex gap-4 py-3 overflow-x-auto scrollbar-thin">
+      <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn tab-active px-6 py-3 rounded-xl font-medium transition-all whitespace-nowrap flex items-center gap-2"> 📊 Dashboard </button> <button onclick="switchTab('warning')" id="tab-warning" class="tab-btn bg-white/10 hover:bg-white/20 px-6 py-3 rounded-xl font-medium transition-all whitespace-nowrap flex items-center gap-2"> ⚠️ Cảnh báo sớm </button> <button onclick="switchTab('career')" id="tab-career" class="tab-btn bg-white/10 hover:bg-white/20 px-6 py-3 rounded-xl font-medium transition-all whitespace-nowrap flex items-center gap-2"> 🎯 Hướng nghiệp AI </button> <button onclick="switchTab('communication')" id="tab-communication" class="tab-btn bg-white/10 hover:bg-white/20 px-6 py-3 rounded-xl font-medium transition-all whitespace-nowrap flex items-center gap-2"> 💬 Trợ lý giao tiếp </button>
+     </div>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- Dashboard Tab -->
+    <div id="content-dashboard" class="tab-content">
+     <!-- Stats Cards -->
+     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="stat-card card-gradient rounded-2xl p-4 border border-white/10">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center text-2xl">
+         👥
+        </div>
+        <div>
+         <p class="text-gray-400 text-sm">Sĩ số</p>
+         <p id="stat-total" class="text-2xl font-bold">0</p>
+        </div>
+       </div>
+      </div>
+      <div class="stat-card card-gradient rounded-2xl p-4 border border-white/10">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center text-2xl">
+         ✅
+        </div>
+        <div>
+         <p class="text-gray-400 text-sm">Đạt yêu cầu</p>
+         <p id="stat-pass" class="text-2xl font-bold text-green-400">0</p>
+        </div>
+       </div>
+      </div>
+      <div class="stat-card card-gradient rounded-2xl p-4 border border-white/10">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center text-2xl">
+         ⚡
+        </div>
+        <div>
+         <p class="text-gray-400 text-sm">Cần lưu ý</p>
+         <p id="stat-warning" class="text-2xl font-bold text-yellow-400">0</p>
+        </div>
+       </div>
+      </div>
+      <div class="stat-card card-gradient rounded-2xl p-4 border border-white/10">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center text-2xl">
+         🚨
+        </div>
+        <div>
+         <p class="text-gray-400 text-sm">Nguy cơ cao</p>
+         <p id="stat-danger" class="text-2xl font-bold text-red-400">0</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Heat Map Section -->
+     <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden mb-6">
+      <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+       <h2 class="text-xl font-bold flex items-center gap-3">🗺️ Bản đồ nhiệt học tập lớp <span id="heatmap-class">12A9</span></h2>
+       <p class="text-gray-400 text-sm mt-1">Điểm trung bình các môn thi tốt nghiệp THPT</p>
+      </div>
+      <div class="p-4 overflow-x-auto scrollbar-thin">
+       <table class="w-full min-w-[800px]">
+        <thead>
+         <tr class="text-gray-400 text-sm">
+          <th class="text-left py-3 px-2">STT</th>
+          <th class="text-left py-3 px-2">Họ và tên</th>
+          <th class="text-center py-3 px-2">Toán</th>
+          <th class="text-center py-3 px-2">Văn</th>
+          <th class="text-center py-3 px-2">Anh</th>
+          <th class="text-center py-3 px-2">Lý</th>
+          <th class="text-center py-3 px-2">Hóa</th>
+          <th class="text-center py-3 px-2">Sinh</th>
+          <th class="text-center py-3 px-2">Sử</th>
+          <th class="text-center py-3 px-2">Địa</th>
+          <th class="text-center py-3 px-2">KTPL</th>
+          <th class="text-center py-3 px-2">TBM</th>
+          <th class="text-center py-3 px-2">NĐ</th>
+         </tr>
+        </thead>
+        <tbody id="heatmap-body">
+         <tr>
+          <td colspan="14" class="text-center py-8 text-gray-400">
+           <div class="flex flex-col items-center gap-3">
+            <span class="text-4xl">📚</span>
+            <p>Chưa có dữ liệu học sinh</p><button onclick="openAddStudentModal()" class="bg-blue-500/20 hover:bg-blue-500/30 px-4 py-2 rounded-lg text-blue-400 transition-all"> + Thêm học sinh đầu tiên </button>
+           </div></td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div><!-- Discipline & Import Section -->
+     <div class="grid md:grid-cols-2 gap-6 mb-6">
+      <!-- Add Violation Form -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">📝 Thêm lỗi nề nếp</h2>
+       </div>
+       <form id="violation-form" class="p-4 space-y-4">
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Chọn học sinh *</label> <select name="violationStudent" required class="w-full bg-blue-500/20 border border-blue-400/30 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-400 text-white" id="violation-student-select"> <option value="">-- Chọn học sinh --</option> </select>
+        </div>
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Ngày phạm lỗi *</label> <input type="date" name="violationDate" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Loại lỗi *</label> <select name="violationType" required class="w-full bg-blue-500/20 border border-blue-400/30 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-400 text-white"> <option value="">-- Chọn loại lỗi --</option> <option value="uniform">👕 Đồng phục của học sinh</option> <option value="attendance">📋 Công tác chuyên cần</option> <option value="cleaning">🧹 Vệ sinh lớp học</option> <option value="morning">🌅 Sinh hoạt 15p đầu giờ</option> <option value="break">🏃 Giờ ra chơi 15 phút giữa giờ</option> <option value="flag">🚩 Giờ chào cờ</option> <option value="safety">🛡️ An niên trật tự, an toàn giao thông, sử dụng mạng xã hội</option> </select>
+        </div>
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Ghi chú</label> <textarea name="violationNotes" rows="2" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="Chi tiết lỗi..."></textarea>
+        </div><button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 py-3 rounded-xl font-medium transition-all"> ➕ Thêm lỗi </button>
+       </form>
+      </div><!-- Import Excel Form -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">📤 Import Excel</h2>
+       </div>
+       <div class="p-4 space-y-4">
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-xs text-blue-300">
+         📋 File CSV phải có cột: Tên, Toán, Văn, Anh, Lý, Hóa, Sinh, Sử, Địa, KTPL (và các cột khác là tùy chọn)
+        </div>
+        <div class="border-2 border-dashed border-white/30 rounded-xl p-6 text-center cursor-pointer hover:border-white/50 transition-all" onclick="document.getElementById('file-input').click()"><span class="text-3xl block mb-2">📁</span>
+         <p class="text-sm text-gray-300">Kéo thả file hoặc click để chọn</p><input type="file" id="file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileImport(event)">
+        </div>
+        <div id="import-preview" class="hidden bg-white/5 rounded-xl p-3 max-h-32 overflow-y-auto text-xs">
+         <p class="text-gray-400 mb-2">Xem trước:</p>
+         <table class="w-full">
+          <tbody id="preview-tbody"></tbody>
+         </table>
+        </div><button type="button" onclick="confirmImport()" id="import-btn" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 py-3 rounded-xl font-medium transition-all hidden"> ✅ Import </button>
+       </div>
+      </div>
+     </div><!-- Violations List -->
+     <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden mb-6">
+      <div class="bg-black/20 px-6 py-4 border-b border-white/10 flex items-center justify-between">
+       <h2 class="text-xl font-bold">📋 Danh sách lỗi nề nếp</h2>
+       <div class="flex gap-2">
+        <select id="violation-filter" onchange="filterViolations()" class="bg-blue-500/20 border border-blue-400/30 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400 text-white"> <option value="all">Tất cả</option> <option value="month">Tháng này</option> <option value="week">Tuần này</option> <option value="day">Hôm nay</option> </select>
+       </div>
+      </div>
+      <div id="violations-list" class="p-4 max-h-48 overflow-y-auto scrollbar-thin">
+       <div class="text-center py-6 text-gray-400 text-sm">
+        <span class="text-3xl">📝</span>
+        <p class="mt-2">Chưa có lỗi nào được ghi nhận</p>
+       </div>
+      </div>
+     </div><!-- Legend -->
+     <div class="flex flex-wrap gap-4 justify-center">
+      <div class="flex items-center gap-2">
+       <div class="w-6 h-6 heat-green rounded"></div><span class="text-sm">≥ 6.5: An toàn</span>
+      </div>
+      <div class="flex items-center gap-2">
+       <div class="w-6 h-6 heat-yellow rounded"></div><span class="text-sm">5.0-6.4: Cần lưu ý</span>
+      </div>
+      <div class="flex items-center gap-2">
+       <div class="w-6 h-6 heat-red rounded"></div><span class="text-sm">&lt; 5.0: Cảnh báo đỏ</span>
+      </div>
+     </div>
+    </div><!-- Warning Tab -->
+    <div id="content-warning" class="tab-content hidden">
+     <div class="grid md:grid-cols-2 gap-6">
+      <!-- Risk Analysis -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">🔍 Phân tích nguy cơ trượt TN</h2>
+       </div>
+       <div id="risk-list" class="p-4 max-h-96 overflow-y-auto scrollbar-thin">
+        <div class="text-center py-8 text-gray-400">
+         <span class="text-4xl">📊</span>
+         <p class="mt-2">Thêm học sinh để xem phân tích</p>
+        </div>
+       </div>
+      </div><!-- AI Analysis -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">🤖 AI Phân tích &amp; Đề xuất</h2>
+       </div>
+       <div class="p-4">
+        <select id="ai-student-select" onchange="generateAIAnalysis()" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 mb-4 focus:outline-none focus:border-blue-500"> <option value="">-- Chọn học sinh để phân tích --</option> </select>
+        <div id="ai-analysis-result" class="bg-black/20 rounded-xl p-4 min-h-48">
+         <div class="flex items-center justify-center h-48 text-gray-400">
+          <div class="text-center">
+           <span class="text-4xl">🤖</span>
+           <p class="mt-2">Chọn học sinh để AI phân tích</p>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div><!-- Digital Warning Notebook -->
+     <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden mt-6">
+      <div class="bg-black/20 px-6 py-4 border-b border-white/10 flex items-center justify-between">
+       <h2 class="text-xl font-bold flex items-center gap-3">📓 Sổ tay cảnh báo số</h2><button onclick="exportWarningReport()" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 px-4 py-2 rounded-lg transition-all flex items-center gap-2"> 📥 Xuất báo cáo </button>
+      </div>
+      <div id="warning-notebook" class="p-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+       <div class="col-span-full text-center py-8 text-gray-400">
+        <span class="text-4xl">📝</span>
+        <p class="mt-2">Học sinh có nguy cơ sẽ hiển thị tại đây</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Career Tab -->
+    <div id="content-career" class="tab-content hidden">
+     <div class="grid md:grid-cols-2 gap-6">
+      <!-- Holland Test -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">🧠 Trắc nghiệm Holland</h2>
+       </div>
+       <div class="p-4">
+        <select id="career-student-select" onchange="loadHollandTest()" class="w-full bg-blue-500/20 border border-blue-400/30 rounded-xl px-4 py-3 mb-4 focus:outline-none focus:border-blue-400 text-white"> <option value="">-- Chọn học sinh --</option> </select>
+        <div id="holland-test" class="space-y-4">
+         <p class="text-gray-400 text-center py-4">Chọn học sinh để làm trắc nghiệm</p>
+        </div>
+       </div>
+      </div><!-- AI Career Suggestion -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">🎯 AI Gợi ý nghề nghiệp</h2>
+       </div>
+       <div id="career-suggestion" class="p-4">
+        <div class="text-center py-8 text-gray-400">
+         <span class="text-4xl">🎓</span>
+         <p class="mt-2">Hoàn thành trắc nghiệm để nhận gợi ý</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Career Reports List -->
+     <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden mt-6">
+      <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+       <h2 class="text-xl font-bold flex items-center gap-3">📋 Báo cáo định hướng nghề nghiệp</h2>
+      </div>
+      <div id="career-reports" class="p-4 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+       <div class="col-span-full text-center py-8 text-gray-400">
+        <span class="text-4xl">📄</span>
+        <p class="mt-2">Học sinh đã có mã Holland sẽ có báo cáo tại đây</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Communication Tab -->
+    <div id="content-communication" class="tab-content hidden">
+     <div class="grid md:grid-cols-2 gap-6">
+      <!-- Message Generator -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+        <h2 class="text-xl font-bold flex items-center gap-3">✉️ Tạo tin nhắn tự động</h2>
+       </div>
+       <div class="p-4 space-y-4">
+        <select id="msg-student-select" onchange="prepareMessage()" class="w-full bg-blue-500/20 border border-blue-400/30 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-400 text-white"> <option value="">-- Chọn học sinh --</option> </select> <select id="msg-type" onchange="prepareMessage()" class="w-full bg-blue-500/20 border border-blue-400/30 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-400 text-white"> <option value="progress">📈 Báo cáo tiến bộ tuần</option> <option value="warning">⚠️ Cảnh báo học lực</option> <option value="attendance">📅 Thông báo chuyên cần</option> <option value="meeting">🤝 Mời họp phụ huynh</option> <option value="encourage">💪 Động viên khích lệ</option> </select> <button onclick="generateMessage()" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 py-3 rounded-xl font-medium transition-all flex items-center justify-center gap-2"> 🤖 AI Tạo tin nhắn </button>
+       </div>
+      </div><!-- Message Preview -->
+      <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden">
+       <div class="bg-black/20 px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        <h2 class="text-xl font-bold flex items-center gap-3">👁️ Xem trước tin nhắn</h2><button onclick="copyMessage()" id="copy-btn" class="bg-green-500/20 hover:bg-green-500/30 text-green-400 px-4 py-2 rounded-lg transition-all flex items-center gap-2 hidden"> 📋 Sao chép </button>
+       </div>
+       <div id="message-preview" class="p-4">
+        <div class="bg-black/20 rounded-xl p-4 min-h-48">
+         <p class="text-gray-400 text-center py-8">Tin nhắn sẽ hiển thị tại đây</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Message Templates -->
+     <div class="card-gradient rounded-2xl border border-white/10 overflow-hidden mt-6">
+      <div class="bg-black/20 px-6 py-4 border-b border-white/10">
+       <h2 class="text-xl font-bold flex items-center gap-3">📝 Mẫu tin nhắn có sẵn</h2>
+      </div>
+      <div class="p-4 grid md:grid-cols-2 gap-4">
+       <div class="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-blue-500/50 cursor-pointer transition-all" onclick="useTemplate('monthly')">
+        <h3 class="font-bold text-blue-400 mb-2">📊 Báo cáo tháng</h3>
+        <p class="text-sm text-gray-400">Tổng hợp kết quả học tập và chuyên cần trong tháng</p>
+       </div>
+       <div class="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-yellow-500/50 cursor-pointer transition-all" onclick="useTemplate('exam')">
+        <h3 class="font-bold text-yellow-400 mb-2">📝 Thông báo thi</h3>
+        <p class="text-sm text-gray-400">Nhắc nhở lịch thi và nội dung ôn tập</p>
+       </div>
+       <div class="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-green-500/50 cursor-pointer transition-all" onclick="useTemplate('holiday')">
+        <h3 class="font-bold text-green-400 mb-2">🎉 Thông báo nghỉ lễ</h3>
+        <p class="text-sm text-gray-400">Thông báo lịch nghỉ và dặn dò học sinh</p>
+       </div>
+       <div class="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-purple-500/50 cursor-pointer transition-all" onclick="useTemplate('graduation')">
+        <h3 class="font-bold text-purple-400 mb-2">🎓 Chuẩn bị tốt nghiệp</h3>
+        <p class="text-sm text-gray-400">Hướng dẫn hồ sơ và lịch thi tốt nghiệp</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Add Student Modal -->
+   <div id="add-student-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl w-full max-w-2xl max-h-[90%] overflow-y-auto border border-white/20">
+     <div class="bg-black/20 px-6 py-4 border-b border-white/10 flex items-center justify-between sticky top-0">
+      <h2 class="text-xl font-bold">➕ Thêm học sinh mới</h2><button onclick="closeAddStudentModal()" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">✕</button>
+     </div>
+     <form id="add-student-form" class="p-6 space-y-4">
+      <div class="grid md:grid-cols-2 gap-4">
+       <div>
+        <label class="block text-sm text-gray-400 mb-1">Họ và tên *</label> <input type="text" name="name" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="Nguyễn Văn A">
+       </div>
+       <div>
+        <label class="block text-sm text-gray-400 mb-1">Mã học sinh</label> <input type="text" name="studentId" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="HS001">
+       </div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+       <h3 class="font-bold mb-3 text-blue-400">📚 Điểm các môn (Thang 10)</h3>
+       <div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Toán</label> <input type="number" name="math" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Văn</label> <input type="number" name="literature" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Anh</label> <input type="number" name="english" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Lý</label> <input type="number" name="physics" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Hóa</label> <input type="number" name="chemistry" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Sinh</label> <input type="number" name="biology" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Sử</label> <input type="number" name="history" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Địa</label> <input type="number" name="geography" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">KTPL</label> <input type="number" name="ktpl" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="0">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Chuyên cần %</label> <input type="number" name="attendance" min="0" max="100" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500" placeholder="100">
+        </div>
+       </div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+       <h3 class="font-bold mb-3 text-purple-400">👨‍👩‍👧 Thông tin phụ huynh</h3>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Tên phụ huynh</label> <input type="text" name="parentName" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="Nguyễn Văn B">
+        </div>
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Số điện thoại</label> <input type="tel" name="parentPhone" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="0912345678">
+        </div>
+       </div>
+      </div>
+      <div>
+       <label class="block text-sm text-gray-400 mb-1">Ghi chú</label> <textarea name="notes" rows="2" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500" placeholder="Ghi chú về học sinh..."></textarea>
+      </div>
+      <div class="flex gap-3">
+       <button type="button" onclick="closeAddStudentModal()" class="flex-1 bg-white/10 hover:bg-white/20 py-3 rounded-xl font-medium transition-all">Hủy</button> <button type="submit" id="submit-student-btn" class="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 py-3 rounded-xl font-medium transition-all"> 💾 Lưu học sinh </button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Edit Student Modal -->
+   <div id="edit-student-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl w-full max-w-2xl max-h-[90%] overflow-y-auto border border-white/20">
+     <div class="bg-black/20 px-6 py-4 border-b border-white/10 flex items-center justify-between sticky top-0">
+      <h2 class="text-xl font-bold">✏️ Chỉnh sửa học sinh</h2><button onclick="closeEditStudentModal()" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all">✕</button>
+     </div>
+     <form id="edit-student-form" class="p-6 space-y-4">
+      <input type="hidden" name="editId">
+      <div class="grid md:grid-cols-2 gap-4">
+       <div>
+        <label class="block text-sm text-gray-400 mb-1">Họ và tên *</label> <input type="text" name="editName" required class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500">
+       </div>
+       <div>
+        <label class="block text-sm text-gray-400 mb-1">Mã học sinh</label> <input type="text" name="editStudentId" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500">
+       </div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+       <h3 class="font-bold mb-3 text-blue-400">📚 Điểm các môn</h3>
+       <div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Toán</label> <input type="number" name="editMath" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Văn</label> <input type="number" name="editLiterature" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Anh</label> <input type="number" name="editEnglish" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Lý</label> <input type="number" name="editPhysics" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Hóa</label> <input type="number" name="editChemistry" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Sinh</label> <input type="number" name="editBiology" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Sử</label> <input type="number" name="editHistory" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Địa</label> <input type="number" name="editGeography" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">KTPL</label> <input type="number" name="editKtpl" step="0.1" min="0" max="10" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-xs text-gray-400 mb-1">Chuyên cần %</label> <input type="number" name="editAttendance" min="0" max="100" class="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-center focus:outline-none focus:border-blue-500">
+        </div>
+       </div>
+      </div>
+      <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+       <h3 class="font-bold mb-3 text-purple-400">👨‍👩‍👧 Thông tin phụ huynh</h3>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Tên phụ huynh</label> <input type="text" name="editParentName" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+         <label class="block text-sm text-gray-400 mb-1">Số điện thoại</label> <input type="tel" name="editParentPhone" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500">
+        </div>
+       </div>
+      </div>
+      <div>
+       <label class="block text-sm text-gray-400 mb-1">Ghi chú</label> <textarea name="editNotes" rows="2" class="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500"></textarea>
+      </div>
+      <div class="flex gap-3">
+       <button type="button" onclick="closeEditStudentModal()" class="flex-1 bg-white/10 hover:bg-white/20 py-3 rounded-xl font-medium transition-all">Hủy</button> <button type="submit" id="update-student-btn" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 py-3 rounded-xl font-medium transition-all"> ✅ Cập nhật </button>
+      </div>
+     </form>
+    </div>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-xl shadow-lg hidden z-50 slide-in">
+    <span id="toast-message">Thành công!</span>
+   </div>
+  </div>
+  <script>
+        // Global state
+        let students = [];
+        let violations = [];
+        let currentTab = 'dashboard';
+        let generatedMessage = '';
+        let importedData = [];
+
+        const violationTypes = {
+            'uniform': '👕 Đồng phục',
+            'attendance': '📋 Chuyên cần',
+            'cleaning': '🧹 Vệ sinh',
+            'morning': '🌅 Sinh hoạt 15p',
+            'break': '🏃 Giờ ra chơi',
+            'flag': '🚩 Chào cờ',
+            'safety': '🛡️ An niên/ATGT'
+        };
+
+        const defaultConfig = {
+            class_name: '12A9',
+            school_name: 'THPT Ea Súp',
+            teacher_name: 'Nguyễn Thị Cúc',
+            primary_color: '#3b82f6',
+            secondary_color: '#8b5cf6',
+            background_color: '#0d1b2a',
+            text_color: '#ffffff',
+            accent_color: '#10b981'
+        };
+
+        // Data Handler
+        const dataHandler = {
+            onDataChanged(data) {
+                students = data.filter(d => !d.violationId);
+                violations = data.filter(d => d.violationId);
+                renderAll();
+            }
+        };
+
+        // Initialize SDKs
+        async function initApp() {
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('class-info').textContent = 
+                            `Lớp ${config.class_name || defaultConfig.class_name} - ${config.school_name || defaultConfig.school_name}`;
+                        document.getElementById('heatmap-class').textContent = config.class_name || defaultConfig.class_name;
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [{
+                            get: () => config.primary_color || defaultConfig.primary_color,
+                            set: (v) => window.elementSdk.setConfig({ primary_color: v })
+                        }],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ['class_name', config.class_name || defaultConfig.class_name],
+                        ['school_name', config.school_name || defaultConfig.school_name],
+                        ['teacher_name', config.teacher_name || defaultConfig.teacher_name]
+                    ])
+                });
+            }
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error('Failed to init Data SDK');
+                }
+            }
+        }
+
+        initApp();
+
+        // Render all components
+        function renderAll() {
+            renderHeatmap();
+            renderStats();
+            renderRiskList();
+            renderWarningNotebook();
+            renderCareerReports();
+            updateStudentSelects();
+            renderViolationsList();
+            renderViolationStats();
+        }
+
+        // Calculate graduation score
+        function calculateGraduationScore(student) {
+            const subjects = [
+                parseFloat(student.math) || 0,
+                parseFloat(student.literature) || 0,
+                parseFloat(student.english) || 0,
+                parseFloat(student.physics) || 0,
+                parseFloat(student.chemistry) || 0,
+                parseFloat(student.biology) || 0
+            ];
+            const avg = subjects.reduce((a, b) => a + b, 0) / subjects.length;
+            return avg.toFixed(2);
+        }
+
+        // Get heat class based on score
+        function getHeatClass(score) {
+            score = parseFloat(score) || 0;
+            if (score >= 6.5) return 'heat-green';
+            if (score >= 5.0) return 'heat-yellow';
+            return 'heat-red';
+        }
+
+        // Get risk level - Updated with detailed conditions
+        function getRiskLevel(student) {
+            const gradScore = parseFloat(calculateGraduationScore(student));
+            const attendance = parseInt(student.attendance) || 100;
+            
+            // Get all subject scores
+            const subjects = [
+                parseFloat(student.math) || 0,
+                parseFloat(student.literature) || 0,
+                parseFloat(student.english) || 0,
+                parseFloat(student.physics) || 0,
+                parseFloat(student.chemistry) || 0,
+                parseFloat(student.biology) || 0
+            ];
+            
+            // Check conditions for danger level
+            const hasComponentUnder35 = subjects.some(s => s < 3.5); // Có thành phần < 3.5
+            const avgUnder5 = gradScore < 5.0; // TB TN < 5
+            const attendanceUnder80 = attendance < 80; // Chuyên cần < 80%
+            
+            // DANGER: If any component < 3.5 OR (avg < 5 AND attendance < 80%)
+            if (hasComponentUnder35 || (avgUnder5 && attendanceUnder80)) {
+                return 'danger';
+            }
+            
+            // WARNING: If avg < 5 OR attendance < 80%
+            if (avgUnder5 || attendanceUnder80) {
+                return 'warning';
+            }
+            
+            return 'safe';
+        }
+
+        // Render heatmap
+        function renderHeatmap() {
+            const tbody = document.getElementById('heatmap-body');
+            
+            if (students.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" class="text-center py-8 text-gray-400">
+                            <div class="flex flex-col items-center gap-3">
+                                <span class="text-4xl">📚</span>
+                                <p>Chưa có dữ liệu học sinh</p>
+                                <button onclick="openAddStudentModal()" class="bg-blue-500/20 hover:bg-blue-500/30 px-4 py-2 rounded-lg text-blue-400 transition-all">
+                                    + Thêm học sinh đầu tiên
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = students.map((s, i) => {
+                const gradScore = calculateGraduationScore(s);
+                const riskLevel = getRiskLevel(s);
+                const rowClass = riskLevel === 'danger' ? 'pulse-warning' : '';
+                
+                return `
+                    <tr class="border-b border-white/5 hover:bg-white/5 ${rowClass}">
+                        <td class="py-3 px-2">${i + 1}</td>
+                        <td class="py-3 px-2 font-medium cursor-pointer hover:text-blue-400" onclick="editStudent('${s.__backendId}')">${s.name}</td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.math)}">${s.math || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.literature)}">${s.literature || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.english)}">${s.english || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.physics)}">${s.physics || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.chemistry)}">${s.chemistry || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.biology)}">${s.biology || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.history)}">${s.history || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.geography)}">${s.geography || '-'}</span></td>
+                        <td class="py-3 px-2 text-center"><span class="px-2 py-1 rounded ${getHeatClass(s.ktpl)}">${s.ktpl || '-'}</span></td>
+                        <td class="py-3 px-2 text-center font-bold"><span class="px-2 py-1 rounded ${getHeatClass(gradScore)}">${gradScore}</span></td>
+                        <td class="py-3 px-2 text-center">${violations.filter(v => v.parentName === s.__backendId).length}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Render stats
+        function renderStats() {
+            const total = students.length;
+            let pass = 0, warning = 0, danger = 0;
+            
+            students.forEach(s => {
+                const risk = getRiskLevel(s);
+                if (risk === 'safe') pass++;
+                else if (risk === 'warning') warning++;
+                else danger++;
+            });
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pass').textContent = pass;
+            document.getElementById('stat-warning').textContent = warning;
+            document.getElementById('stat-danger').textContent = danger;
+        }
+
+        // Render violation statistics
+        function renderViolationStats() {
+            const now = new Date();
+            const monthViolations = violations.filter(v => {
+                const date = new Date(v.violationDate);
+                return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+            }).length;
+
+            const studentsWithViolation = new Set(violations.map(v => v.parentName)).size;
+        }
+
+        // Render violations list
+        function renderViolationsList() {
+            const container = document.getElementById('violations-list');
+            const filter = document.getElementById('violation-filter').value;
+            const now = new Date();
+            
+            let filtered = violations;
+            
+            if (filter === 'day') {
+                filtered = violations.filter(v => {
+                    const date = new Date(v.violationDate);
+                    return date.toDateString() === now.toDateString();
+                });
+            } else if (filter === 'week') {
+                const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                filtered = violations.filter(v => {
+                    const date = new Date(v.violationDate);
+                    return date >= weekAgo;
+                });
+            } else if (filter === 'month') {
+                filtered = violations.filter(v => {
+                    const date = new Date(v.violationDate);
+                    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+                });
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-gray-400 text-sm">
+                        <span class="text-2xl">📝</span>
+                        <p class="mt-1">Chưa có lỗi nào</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.sort((a, b) => new Date(b.violationDate) - new Date(a.violationDate)).map(v => {
+                const student = students.find(s => s.__backendId === v.parentName);
+                return `
+                    <div class="bg-white/5 rounded-lg p-3 mb-2 border-l-4 border-red-500 text-sm">
+                        <div class="flex items-start justify-between mb-1">
+                            <div>
+                                <p class="font-bold text-sm">${student?.name || 'N/A'}</p>
+                                <p class="text-xs text-gray-400">${new Date(v.violationDate).toLocaleDateString('vi-VN')}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-yellow-400">${violationTypes[v.violationType] || v.violationType}</p>
+                        ${v.violationNotes ? `<p class="text-xs text-gray-300 mt-1">Ghi chú: ${v.violationNotes}</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render risk list
+        function renderRiskList() {
+            const container = document.getElementById('risk-list');
+            const atRisk = students.filter(s => getRiskLevel(s) !== 'safe');
+            
+            if (atRisk.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-400">
+                        <span class="text-4xl">✅</span>
+                        <p class="mt-2">Không có học sinh nào trong diện nguy cơ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = atRisk.map(s => {
+                const risk = getRiskLevel(s);
+                const gradScore = calculateGraduationScore(s);
+                const weakSubjects = [];
+                
+                if (parseFloat(s.english) < 5) weakSubjects.push('Anh');
+                if (parseFloat(s.math) < 5) weakSubjects.push('Toán');
+                if (parseFloat(s.literature) < 5) weakSubjects.push('Văn');
+                if (parseFloat(s.physics) < 5) weakSubjects.push('Lý');
+                if (parseFloat(s.chemistry) < 5) weakSubjects.push('Hóa');
+                if (parseFloat(s.biology) < 5) weakSubjects.push('Sinh');
+
+                return `
+                    <div class="bg-white/5 rounded-xl p-4 mb-3 border-l-4 ${risk === 'danger' ? 'border-red-500' : 'border-yellow-500'}">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h4 class="font-bold">${s.name}</h4>
+                                <p class="text-sm text-gray-400">TB: ${gradScore} | ${risk === 'danger' ? '🚨 Nguy cơ cao' : '⚠️ Cần lưu ý'}</p>
+                            </div>
+                            <span class="text-2xl">${risk === 'danger' ? '🔴' : '🟡'}</span>
+                        </div>
+                        ${weakSubjects.length > 0 ? `
+                            <div class="mt-2">
+                                <p class="text-sm text-red-400">Môn yếu: ${weakSubjects.join(', ')}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render warning notebook
+        function renderWarningNotebook() {
+            const container = document.getElementById('warning-notebook');
+            const atRisk = students.filter(s => getRiskLevel(s) !== 'safe');
+            
+            if (atRisk.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-gray-400">
+                        <span class="text-4xl">📝</span>
+                        <p class="mt-2">Học sinh có nguy cơ sẽ hiển thị tại đây</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = atRisk.map(s => {
+                const risk = getRiskLevel(s);
+                const gradScore = calculateGraduationScore(s);
+                
+                return `
+                    <div class="bg-white/5 rounded-xl p-4 border ${risk === 'danger' ? 'border-red-500/50' : 'border-yellow-500/50'}">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 ${risk === 'danger' ? 'bg-red-500/20' : 'bg-yellow-500/20'} rounded-full flex items-center justify-center">
+                                ${risk === 'danger' ? '🚨' : '⚠️'}
+                            </div>
+                            <div>
+                                <h4 class="font-bold">${s.name}</h4>
+                                <p class="text-xs text-gray-400">TB: ${gradScore}</p>
+                            </div>
+                        </div>
+                        <div class="text-sm space-y-1">
+                            <p><span class="text-gray-400">Phụ huynh:</span> ${s.parentName || 'Chưa cập nhật'}</p>
+                            <p><span class="text-gray-400">SĐT:</span> ${s.parentPhone || 'Chưa cập nhật'}</p>
+                        </div>
+                        <button onclick="quickMessage('${s.__backendId}')" class="mt-3 w-full bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 py-2 rounded-lg text-sm transition-all">
+                            💬 Gửi tin nhắn
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render career reports
+        function renderCareerReports() {
+            const container = document.getElementById('career-reports');
+            const withHolland = students.filter(s => s.hollandCode);
+            
+            if (withHolland.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-gray-400">
+                        <span class="text-4xl">📄</span>
+                        <p class="mt-2">Học sinh đã có mã Holland sẽ có báo cáo tại đây</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = withHolland.map(s => `
+                <div class="bg-white/5 rounded-xl p-4 border border-purple-500/30">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-10 h-10 bg-purple-500/20 rounded-full flex items-center justify-center">🎯</div>
+                        <div>
+                            <h4 class="font-bold">${s.name}</h4>
+                            <p class="text-xs text-purple-400">Mã Holland: ${s.hollandCode}</p>
+                        </div>
+                    </div>
+                    <button onclick="viewCareerReport('${s.__backendId}')" class="w-full bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 py-2 rounded-lg text-sm transition-all">
+                        📋 Xem báo cáo
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // Update student selects
+        function updateStudentSelects() {
+            const options = students.map(s => `<option value="${s.__backendId}">${s.name}</option>`).join('');
+            const defaultOption = '<option value="">-- Chọn học sinh --</option>';
+            
+            ['ai-student-select', 'career-student-select', 'msg-student-select', 'violation-student-select'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = defaultOption + options;
+            });
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('bg-white/10');
+            });
+            
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tab}`);
+            activeTab.classList.add('tab-active');
+            activeTab.classList.remove('bg-white/10');
+        }
+
+        // Modal functions
+        function openAddStudentModal() {
+            document.getElementById('add-student-modal').classList.remove('hidden');
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('add-student-modal').classList.add('hidden');
+            document.getElementById('add-student-form').reset();
+        }
+
+        function closeEditStudentModal() {
+            document.getElementById('edit-student-modal').classList.add('hidden');
+        }
+
+        // Add student
+        document.getElementById('add-student-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (students.length >= 999) {
+                showToast('Đã đạt giới hạn 999 học sinh!', 'error');
+                return;
+            }
+
+            const form = e.target;
+            
+            // Validate score ranges (0-10)
+            const scoreFields = ['math', 'literature', 'english', 'physics', 'chemistry', 'biology', 'history', 'geography', 'ktpl'];
+            for (const field of scoreFields) {
+                const value = parseFloat(form[field].value);
+                if (form[field].value && (isNaN(value) || value < 0 || value > 10)) {
+                    showToast(`❌ Điểm phải trong khoảng 0-10!`, 'error');
+                    return;
+                }
+            }
+            
+            // Validate attendance (0-100)
+            const attendance = parseInt(form.attendance.value);
+            if (form.attendance.value && (isNaN(attendance) || attendance < 0 || attendance > 100)) {
+                showToast('❌ Chuyên cần: Phần trăm phải trong khoảng 0-100!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submit-student-btn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Đang lưu...';
+
+            const student = {
+                id: Date.now().toString(),
+                name: form.name.value,
+                studentId: form.studentId.value,
+                math: parseFloat(form.math.value) || 0,
+                literature: parseFloat(form.literature.value) || 0,
+                english: parseFloat(form.english.value) || 0,
+                physics: parseFloat(form.physics.value) || 0,
+                chemistry: parseFloat(form.chemistry.value) || 0,
+                biology: parseFloat(form.biology.value) || 0,
+                history: parseFloat(form.history.value) || 0,
+                geography: parseFloat(form.geography.value) || 0,
+                ktpl: parseFloat(form.ktpl.value) || 0,
+                attendance: parseInt(form.attendance.value) || 100,
+                discipline: 0,
+                hollandCode: '',
+                parentPhone: form.parentPhone.value,
+                parentName: form.parentName.value,
+                notes: form.notes.value,
+                createdAt: new Date().toISOString()
+            };
+
+            const result = await window.dataSdk.create(student);
+            
+            btn.disabled = false;
+            btn.innerHTML = '💾 Lưu học sinh';
+
+            if (result.isOk) {
+                showToast('Đã thêm học sinh thành công!');
+                closeAddStudentModal();
+            } else {
+                showToast('Lỗi khi thêm học sinh!', 'error');
+            }
+        });
+
+        // Edit student
+        function editStudent(id) {
+            const student = students.find(s => s.__backendId === id);
+            if (!student) return;
+
+            const form = document.getElementById('edit-student-form');
+            form.editId.value = id;
+            form.editName.value = student.name;
+            form.editStudentId.value = student.studentId;
+            form.editMath.value = student.math;
+            form.editLiterature.value = student.literature;
+            form.editEnglish.value = student.english;
+            form.editPhysics.value = student.physics;
+            form.editChemistry.value = student.chemistry;
+            form.editBiology.value = student.biology;
+            form.editHistory.value = student.history;
+            form.editGeography.value = student.geography;
+            form.editKtpl.value = student.ktpl;
+            form.editAttendance.value = student.attendance;
+            form.editParentName.value = student.parentName;
+            form.editParentPhone.value = student.parentPhone;
+            form.editNotes.value = student.notes;
+
+            document.getElementById('edit-student-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('edit-student-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            
+            // Validate score ranges (0-10)
+            const scoreFields = ['editMath', 'editLiterature', 'editEnglish', 'editPhysics', 'editChemistry', 'editBiology', 'editHistory', 'editGeography', 'editKtpl'];
+            for (const field of scoreFields) {
+                const value = parseFloat(form[field].value);
+                if (form[field].value && (isNaN(value) || value < 0 || value > 10)) {
+                    showToast(`❌ Điểm phải trong khoảng 0-10!`, 'error');
+                    return;
+                }
+            }
+            
+            // Validate attendance (0-100)
+            const attendance = parseInt(form.editAttendance.value);
+            if (form.editAttendance.value && (isNaN(attendance) || attendance < 0 || attendance > 100)) {
+                showToast('❌ Chuyên cần: Phần trăm phải trong khoảng 0-100!', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('update-student-btn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Đang cập nhật...';
+
+            const id = form.editId.value;
+            const student = students.find(s => s.__backendId === id);
+            
+            if (!student) {
+                showToast('Không tìm thấy học sinh!', 'error');
+                btn.disabled = false;
+                btn.innerHTML = '✅ Cập nhật';
+                return;
+            }
+
+            const updated = {
+                ...student,
+                name: form.editName.value,
+                studentId: form.editStudentId.value,
+                math: parseFloat(form.editMath.value) || 0,
+                literature: parseFloat(form.editLiterature.value) || 0,
+                english: parseFloat(form.editEnglish.value) || 0,
+                physics: parseFloat(form.editPhysics.value) || 0,
+                chemistry: parseFloat(form.editChemistry.value) || 0,
+                biology: parseFloat(form.editBiology.value) || 0,
+                history: parseFloat(form.editHistory.value) || 0,
+                geography: parseFloat(form.editGeography.value) || 0,
+                ktpl: parseFloat(form.editKtpl.value) || 0,
+                attendance: parseInt(form.editAttendance.value) || 100,
+                parentName: form.editParentName.value,
+                parentPhone: form.editParentPhone.value,
+                notes: form.editNotes.value
+            };
+
+            const result = await window.dataSdk.update(updated);
+            
+            btn.disabled = false;
+            btn.innerHTML = '✅ Cập nhật';
+
+            if (result.isOk) {
+                showToast('Đã cập nhật thành công!');
+                closeEditStudentModal();
+            } else {
+                showToast('Lỗi khi cập nhật!', 'error');
+            }
+        });
+
+        // Violation functions
+        document.getElementById('violation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const form = e.target;
+            const studentId = form.violationStudent.value;
+
+            if (!studentId) {
+                showToast('Vui lòng chọn học sinh!', 'error');
+                return;
+            }
+
+            const student = students.find(s => s.__backendId === studentId);
+            if (!student) {
+                showToast('Không tìm thấy học sinh!', 'error');
+                return;
+            }
+
+            const violation = {
+                id: Date.now().toString(),
+                violationId: Date.now().toString(),
+                name: student.name,
+                parentName: studentId,
+                violationDate: form.violationDate.value,
+                violationType: form.violationType.value,
+                violationNotes: form.violationNotes.value,
+                violationCreatedAt: new Date().toISOString()
+            };
+
+            const result = await window.dataSdk.create(violation);
+
+            if (result.isOk) {
+                showToast('Đã ghi nhận lỗi!');
+                form.reset();
+            } else {
+                showToast('Lỗi khi ghi nhận!', 'error');
+            }
+        });
+
+        async function deleteViolation(id) {
+            const violation = violations.find(v => v.__backendId === id);
+            if (!violation) return;
+
+            const result = await window.dataSdk.delete(violation);
+            if (result.isOk) {
+                showToast('Đã xóa lỗi!');
+            } else {
+                showToast('Lỗi khi xóa!', 'error');
+            }
+        }
+
+        function filterViolations() {
+            renderViolationsList();
+        }
+
+        // AI Analysis
+        function generateAIAnalysis() {
+            const select = document.getElementById('ai-student-select');
+            const id = select.value;
+            const container = document.getElementById('ai-analysis-result');
+            
+            if (!id) {
+                container.innerHTML = `
+                    <div class="flex items-center justify-center h-48 text-gray-400">
+                        <div class="text-center">
+                            <span class="text-4xl">🤖</span>
+                            <p class="mt-2">Chọn học sinh để AI phân tích</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            const student = students.find(s => s.__backendId === id);
+            if (!student) return;
+
+            const gradScore = calculateGraduationScore(student);
+            const risk = getRiskLevel(student);
+            
+            const weakSubjects = [];
+            const strongSubjects = [];
+            
+            const subjects = {
+                'Toán': student.math,
+                'Văn': student.literature,
+                'Anh': student.english,
+                'Lý': student.physics,
+                'Hóa': student.chemistry,
+                'Sinh': student.biology
+            };
+
+            Object.entries(subjects).forEach(([name, score]) => {
+                if (parseFloat(score) < 5) weakSubjects.push({ name, score });
+                if (parseFloat(score) >= 7) strongSubjects.push({ name, score });
+            });
+
+            let analysisHtml = `
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 pb-3 border-b border-white/10">
+                        <div class="w-12 h-12 ${risk === 'danger' ? 'bg-red-500/20' : risk === 'warning' ? 'bg-yellow-500/20' : 'bg-green-500/20'} rounded-full flex items-center justify-center text-2xl">
+                            ${risk === 'danger' ? '🚨' : risk === 'warning' ? '⚠️' : '✅'}
+                        </div>
+                        <div>
+                            <h4 class="font-bold">${student.name}</h4>
+                            <p class="text-sm ${risk === 'danger' ? 'text-red-400' : risk === 'warning' ? 'text-yellow-400' : 'text-green-400'}">
+                                TB Tốt nghiệp: ${gradScore} - ${risk === 'danger' ? 'Nguy cơ cao' : risk === 'warning' ? 'Cần lưu ý' : 'An toàn'}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h5 class="font-bold text-blue-400 mb-2">📊 Phân tích xu hướng:</h5>
+                        <p class="text-sm text-gray-300">
+                            ${risk === 'danger' 
+                                ? `Em ${student.name} đang trong tình trạng nguy cơ cao trượt tốt nghiệp. Cần có sự can thiệp ngay lập tức từ gia đình và nhà trường.`
+                                : risk === 'warning'
+                                ? `Em ${student.name} cần được quan tâm đặc biệt trong giai đoạn này. Với sự hỗ trợ phù hợp, em có thể cải thiện kết quả.`
+                                : `Em ${student.name} đang có xu hướng học tập ổn định. Duy trì phong độ hiện tại sẽ đảm bảo kết quả tốt nghiệp.`
+                            }
+                        </p>
+                    </div>
+            `;
+
+            if (weakSubjects.length > 0) {
+                analysisHtml += `
+                    <div>
+                        <h5 class="font-bold text-red-400 mb-2">⚠️ Môn cần cải thiện:</h5>
+                        <ul class="text-sm space-y-1">
+                            ${weakSubjects.map(s => `
+                                <li class="flex items-center gap-2">
+                                    <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                                    <span>${s.name}: ${s.score} điểm - ${parseFloat(s.score) < 1 ? 'ĐIỂM LIỆT!' : 'Dưới trung bình'}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            if (strongSubjects.length > 0) {
+                analysisHtml += `
+                    <div>
+                        <h5 class="font-bold text-green-400 mb-2">💪 Môn mạnh:</h5>
+                        <ul class="text-sm space-y-1">
+                            ${strongSubjects.map(s => `
+                                <li class="flex items-center gap-2">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                                    <span>${s.name}: ${s.score} điểm</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            analysisHtml += `
+                <div>
+                    <h5 class="font-bold text-purple-400 mb-2">📋 Đề xuất lộ trình 3 tháng:</h5>
+                    <ol class="text-sm space-y-2">
+                        ${weakSubjects.length > 0 ? `
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">1.</span>
+                                <span>Tập trung ôn tập ${weakSubjects.map(s => s.name).join(', ')} - Học thêm 2-3 buổi/tuần</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">2.</span>
+                                <span>Làm đề thi thử hàng tuần để theo dõi tiến độ</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">3.</span>
+                                <span>Phụ huynh giám sát và động viên thường xuyên</span>
+                            </li>
+                        ` : `
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">1.</span>
+                                <span>Duy trì lịch học hiện tại, không chủ quan</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">2.</span>
+                                <span>Ôn tập đều các môn, tập trung vào dạng bài nâng cao</span>
+                            </li>
+                            <li class="flex gap-2">
+                                <span class="text-purple-400">3.</span>
+                                <span>Chuẩn bị hồ sơ xét tuyển đại học song song</span>
+                            </li>
+                        `}
+                    </ol>
+                </div>
+            </div>
+            `;
+
+            container.innerHTML = analysisHtml;
+        }
+
+        // Holland Test
+        const hollandQuestions = [
+            { q: 'Bạn thích làm việc với máy móc, công cụ?', type: 'R' },
+            { q: 'Bạn thích nghiên cứu, phân tích dữ liệu?', type: 'I' },
+            { q: 'Bạn thích sáng tạo nghệ thuật, âm nhạc?', type: 'A' },
+            { q: 'Bạn thích giúp đỡ, hướng dẫn người khác?', type: 'S' },
+            { q: 'Bạn thích thuyết phục, lãnh đạo?', type: 'E' },
+            { q: 'Bạn thích công việc có quy trình rõ ràng?', type: 'C' }
+        ];
+
+        let currentHollandStudent = null;
+        let hollandAnswers = {};
+
+        function loadHollandTest() {
+            const select = document.getElementById('career-student-select');
+            const id = select.value;
+            const container = document.getElementById('holland-test');
+            
+            if (!id) {
+                container.innerHTML = '<p class="text-gray-400 text-center py-4">Chọn học sinh để làm trắc nghiệm</p>';
+                document.getElementById('career-suggestion').innerHTML = `
+                    <div class="text-center py-8 text-gray-400">
+                        <span class="text-4xl">🎓</span>
+                        <p class="mt-2">Hoàn thành trắc nghiệm để nhận gợi ý</p>
+                    </div>
+                `;
+                return;
+            }
+
+            currentHollandStudent = students.find(s => s.__backendId === id);
+            hollandAnswers = {};
+
+            if (currentHollandStudent.hollandCode) {
+                showCareerSuggestion(currentHollandStudent);
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <p class="text-green-400 mb-2">✅ Đã hoàn thành trắc nghiệm</p>
+                        <p class="text-gray-400">Mã Holland: <span class="font-bold text-purple-400">${currentHollandStudent.hollandCode}</span></p>
+                        <button onclick="retakeHollandTest()" class="mt-3 bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 px-4 py-2 rounded-lg transition-all">
+                            🔄 Làm lại trắc nghiệm
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    ${hollandQuestions.map((q, i) => `
+                        <div class="bg-white/5 rounded-xl p-4">
+                            <p class="mb-3 font-medium">${i + 1}. ${q.q}</p>
+                            <div class="flex gap-2">
+                                <button onclick="answerHolland('${q.type}', 1, this)" class="flex-1 py-2 bg-white/10 hover:bg-red-500/30 rounded-lg transition-all text-sm">Không thích</button>
+                                <button onclick="answerHolland('${q.type}', 2, this)" class="flex-1 py-2 bg-white/10 hover:bg-yellow-500/30 rounded-lg transition-all text-sm">Bình thường</button>
+                                <button onclick="answerHolland('${q.type}', 3, this)" class="flex-1 py-2 bg-white/10 hover:bg-green-500/30 rounded-lg transition-all text-sm">Rất thích</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <button onclick="submitHollandTest()" class="w-full bg-gradient-to-r from-purple-500 to-pink-600 py-3 rounded-xl font-medium transition-all">
+                        ✨ Xem kết quả
+                    </button>
+                </div>
+            `;
+        }
+
+        function retakeHollandTest() {
+            if (currentHollandStudent) {
+                currentHollandStudent.hollandCode = '';
+            }
+            hollandAnswers = {};
+            loadHollandTest();
+        }
+
+        function answerHolland(type, score, btn) {
+            hollandAnswers[type] = score;
+            const siblings = btn.parentElement.querySelectorAll('button');
+            siblings.forEach(b => b.classList.remove('bg-blue-500', 'text-white'));
+            btn.classList.add('bg-blue-500', 'text-white');
+        }
+
+        async function submitHollandTest() {
+            if (Object.keys(hollandAnswers).length < 6) {
+                showToast('Vui lòng trả lời tất cả câu hỏi!', 'error');
+                return;
+            }
+
+            const sorted = Object.entries(hollandAnswers)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([type]) => type)
+                .join('');
+
+            currentHollandStudent.hollandCode = sorted;
+            
+            const result = await window.dataSdk.update(currentHollandStudent);
+            if (result.isOk) {
+                showToast('Đã lưu kết quả trắc nghiệm!');
+                loadHollandTest();
+            }
+        }
+
+        function showCareerSuggestion(student) {
+            const container = document.getElementById('career-suggestion');
+            const code = student.hollandCode;
+            
+            const careers = {
+                'RIA': ['Kỹ sư cơ khí', 'Kỹ sư xây dựng', 'Kiến trúc sư'],
+                'RIS': ['Kỹ thuật viên y tế', 'Điều dưỡng', 'Vật lý trị liệu'],
+                'RIC': ['Kỹ sư điện', 'Lập trình viên', 'Kỹ thuật viên IT'],
+                'IAS': ['Bác sĩ', 'Nghiên cứu viên', 'Giảng viên đại học'],
+                'IAR': ['Kỹ sư môi trường', 'Nhà khoa học', 'Chuyên gia phân tích'],
+                'ISA': ['Tâm lý học', 'Công tác xã hội', 'Nghiên cứu xã hội'],
+                'ASE': ['Thiết kế đồ họa', 'Marketing sáng tạo', 'Biên tập viên'],
+                'AIS': ['Nhà văn', 'Nhà báo', 'Giảng viên mỹ thuật'],
+                'AER': ['Đạo diễn', 'Nhiếp ảnh gia', 'Kiến trúc sư nội thất'],
+                'SEC': ['Giáo viên', 'Nhân sự', 'Quản trị kinh doanh'],
+                'SIA': ['Tư vấn tâm lý', 'Bác sĩ nhi', 'Giáo viên mầm non'],
+                'SAE': ['Huấn luyện viên', 'MC', 'Nhà tổ chức sự kiện'],
+                'ECS': ['Quản lý', 'Sales', 'Kinh doanh'],
+                'ESA': ['Luật sư', 'PR', 'Chính trị gia'],
+                'EAS': ['Marketing Director', 'CEO startup', 'Nhà đầu tư'],
+                'CIS': ['Kế toán', 'Kiểm toán', 'Phân tích tài chính'],
+                'CES': ['Hành chính', 'Thư ký', 'Ngân hàng'],
+                'CRI': ['Lập trình viên', 'Data Analyst', 'Kỹ sư phần mềm']
+            };
+
+            const universities = {
+                'TayNguyen': ['ĐH Tây Nguyên', 'ĐH Đà Lạt', 'CĐ Sư phạm Đắk Lắk'],
+                'HCM': ['ĐH Bách Khoa TP.HCM', 'ĐH Kinh tế TP.HCM', 'ĐH Sư phạm TP.HCM', 'ĐH Công nghệ TP.HCM', 'ĐH Văn Lang']
+            };
+
+            const matchedCareers = careers[code] || ['Kỹ sư', 'Giáo viên', 'Kinh doanh'];
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="text-center pb-4 border-b border-white/10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-3">🎯</div>
+                        <h3 class="font-bold text-xl">${student.name}</h3>
+                        <p class="text-purple-400">Mã Holland: ${code}</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-green-400 mb-2">🏆 Top 3 nghề nghiệp phù hợp:</h4>
+                        <ol class="space-y-2">
+                            ${matchedCareers.map((c, i) => `
+                                <li class="flex items-center gap-3 bg-white/5 p-3 rounded-xl">
+                                    <span class="w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center font-bold text-black">${i + 1}</span>
+                                    <span>${c}</span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-blue-400 mb-2">🏫 Trường ĐH gợi ý:</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-white/5 p-3 rounded-xl">
+                                <p class="text-xs text-gray-400 mb-1">Tây Nguyên</p>
+                                <ul class="text-sm space-y-1">
+                                    ${universities.TayNguyen.map(u => `<li>• ${u}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="bg-white/5 p-3 rounded-xl">
+                                <p class="text-xs text-gray-400 mb-1">TP.HCM</p>
+                                <ul class="text-sm space-y-1">
+                                    ${universities.HCM.slice(0, 3).map(u => `<li>• ${u}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function viewCareerReport(id) {
+            const student = students.find(s => s.__backendId === id);
+            if (!student) return;
+            
+            switchTab('career');
+            document.getElementById('career-student-select').value = id;
+            loadHollandTest();
+        }
+
+        // Message generation
+        function prepareMessage() {
+            const studentId = document.getElementById('msg-student-select').value;
+            const msgType = document.getElementById('msg-type').value;
+            
+            if (!studentId) {
+                document.getElementById('message-preview').innerHTML = `
+                    <div class="bg-black/20 rounded-xl p-4 min-h-48">
+                        <p class="text-gray-400 text-center py-8">Chọn học sinh để tạo tin nhắn</p>
+                    </div>
+                `;
+                document.getElementById('copy-btn').classList.add('hidden');
+            }
+        }
+
+        function generateMessage() {
+            const studentId = document.getElementById('msg-student-select').value;
+            const msgType = document.getElementById('msg-type').value;
+            
+            if (!studentId) {
+                showToast('Vui lòng chọn học sinh!', 'error');
+                return;
+            }
+
+            const student = students.find(s => s.__backendId === studentId);
+            if (!student) return;
+
+            const gradScore = calculateGraduationScore(student);
+            const config = window.elementSdk?.config || defaultConfig;
+            const className = config.class_name || defaultConfig.class_name;
+            const teacherName = config.teacher_name || defaultConfig.teacher_name;
+
+            const templates = {
+                progress: `Kính gửi anh/chị ${student.parentName || 'Phụ huynh'},
+
+Tôi là ${teacherName}, GVCN lớp ${className}. Xin thông báo tình hình học tập tuần qua của em ${student.name}:
+
+📊 Điểm trung bình các môn thi TN: ${gradScore}
+📚 Toán: ${student.math} | Văn: ${student.literature} | Anh: ${student.english}
+📅 Chuyên cần: ${student.attendance}%
+
+${parseFloat(gradScore) >= 6.5 ? '✅ Em đang có kết quả học tập tốt, tiếp tục duy trì!' : parseFloat(gradScore) >= 5 ? '⚠️ Em cần cố gắng thêm ở một số môn.' : '🚨 Em cần được hỗ trợ gấp để cải thiện kết quả.'}
+
+Mọi thắc mắc xin liên hệ GVCN.
+Trân trọng!`,
+
+                warning: `⚠️ THÔNG BÁO KHẨN CẤP
+
+Kính gửi anh/chị ${student.parentName || 'Phụ huynh'},
+
+Em ${student.name} đang có dấu hiệu đáng lo ngại về kết quả học tập:
+- Điểm TB tốt nghiệp: ${gradScore} (${parseFloat(gradScore) < 5 ? 'DƯỚI TRUNG BÌNH' : 'CẦN CẢI THIỆN'})
+${parseFloat(student.english) < 5 ? '- ⚠️ Môn Tiếng Anh: ' + student.english + ' điểm (CẦN CHÚ Ý)\n' : ''}${parseFloat(student.math) < 5 ? '- ⚠️ Môn Toán: ' + student.math + ' điểm (CẦN CHÚ Ý)\n' : ''}
+Kính mong anh/chị phối hợp với nhà trường để hỗ trợ em trong thời gian tới.
+
+GVCN: ${teacherName}
+Lớp ${className}`,
+
+                attendance: `📅 THÔNG BÁO CHUYÊN CẦN
+
+Kính gửi anh/chị ${student.parentName || 'Phụ huynh'},
+
+Xin thông báo về tình hình chuyên cần của em ${student.name}:
+- Tỷ lệ đi học: ${student.attendance}%
+${parseInt(student.attendance) < 80 ? '⚠️ Em đã vắng nhiều buổi học, ảnh hưởng đến việc tiếp thu kiến thức.' : '✅ Em đi học đều đặn.'}
+
+Xin anh/chị quan tâm nhắc nhở em.
+
+GVCN: ${teacherName}`,
+
+                meeting: `📢 THƯ MỜI HỌP PHỤ HUYNH
+
+Kính gửi anh/chị ${student.parentName || 'Phụ huynh'} em ${student.name},
+
+Nhà trường trân trọng kính mời anh/chị đến dự buổi họp phụ huynh lớp ${className}.
+
+Nội dung: Thông báo tình hình học tập và chuẩn bị thi tốt nghiệp THPT.
+
+Sự có mặt của anh/chị là rất quan trọng cho tương lai của em.
+
+Trân trọng!
+GVCN: ${teacherName}`,
+
+                encourage: `💪 THƯ ĐỘNG VIÊN
+
+Gửi phụ huynh em ${student.name},
+
+Với điểm TB ${gradScore}, em đang trên đà tiến bộ! ${parseFloat(gradScore) >= 6.5 ? 'Hãy tiếp tục động viên em duy trì phong độ này.' : 'Với sự cố gắng thêm, em hoàn toàn có thể đạt kết quả tốt hơn.'}
+
+${student.notes ? 'Ghi chú: ' + student.notes : ''}
+
+Chúc gia đình nhiều sức khỏe!
+GVCN: ${teacherName}`
+            };
+
+            generatedMessage = templates[msgType] || templates.progress;
+            
+            document.getElementById('message-preview').innerHTML = `
+                <div class="bg-black/20 rounded-xl p-4 whitespace-pre-wrap text-sm">
+                    ${generatedMessage.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            document.getElementById('copy-btn').classList.remove('hidden');
+        }
+
+        function copyMessage() {
+            navigator.clipboard.writeText(generatedMessage).then(() => {
+                showToast('Đã sao chép tin nhắn!');
+            });
+        }
+
+        function quickMessage(id) {
+            switchTab('communication');
+            document.getElementById('msg-student-select').value = id;
+            document.getElementById('msg-type').value = 'warning';
+            generateMessage();
+        }
+
+        function useTemplate(type) {
+            const config = window.elementSdk?.config || defaultConfig;
+            const className = config.class_name || defaultConfig.class_name;
+            const teacherName = config.teacher_name || defaultConfig.teacher_name;
+            
+            const templates = {
+                monthly: `📊 BÁO CÁO THÁNG - LỚP ${className}
+
+Kính gửi quý phụ huynh,
+
+Trong tháng vừa qua, lớp ${className} đã có những tiến bộ đáng kể. Xin gửi đến anh/chị báo cáo tổng hợp:
+
+[Thông tin chi tiết về từng học sinh sẽ được gửi riêng]
+
+Trân trọng!
+GVCN: ${teacherName}`,
+
+                exam: `📝 THÔNG BÁO LỊCH THI
+
+Kính gửi phụ huynh lớp ${className},
+
+Nhà trường thông báo lịch thi học kỳ:
+- Thời gian: [Cập nhật]
+- Nội dung: Các môn thi tốt nghiệp THPT
+
+Xin anh/chị nhắc nhở con em ôn tập kỹ.
+
+GVCN: ${teacherName}`,
+
+                holiday: `🎉 THÔNG BÁO NGHỈ LỄ
+
+Kính gửi phụ huynh lớp ${className},
+
+Nhà trường thông báo lịch nghỉ lễ: [Thời gian]
+
+Xin anh/chị nhắc nhở con em:
+- Vui chơi an toàn
+- Ôn bài đều đặn
+- Về trường đúng giờ
+
+GVCN: ${teacherName}`,
+
+                graduation: `🎓 CHUẨN BỊ TỐT NGHIỆP
+
+Kính gửi phụ huynh lớp ${className},
+
+Nhà trường thông báo các mốc quan trọng:
+1. Nộp hồ sơ ĐKDT: [Thời hạn]
+2. Thi tốt nghiệp: [Thời gian]
+3. Xét tuyển ĐH: [Thời gian]
+
+Xin anh/chị phối hợp để hoàn thành đầy đủ hồ sơ cho con em.
+
+GVCN: ${teacherName}`
+            };
+
+            generatedMessage = templates[type];
+            document.getElementById('message-preview').innerHTML = `
+                <div class="bg-black/20 rounded-xl p-4 whitespace-pre-wrap text-sm">
+                    ${generatedMessage.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            document.getElementById('copy-btn').classList.remove('hidden');
+            showToast('Đã tải mẫu tin nhắn!');
+        }
+
+        function exportWarningReport() {
+            const atRisk = students.filter(s => getRiskLevel(s) !== 'safe');
+            if (atRisk.length === 0) {
+                showToast('Không có học sinh cần cảnh báo!', 'error');
+                return;
+            }
+
+            const config = window.elementSdk?.config || defaultConfig;
+            let report = `SỔ TAY CẢNH BÁO SỐ - LỚP ${config.class_name || defaultConfig.class_name}\n`;
+            report += `Ngày: ${new Date().toLocaleDateString('vi-VN')}\n`;
+            report += `========================================\n\n`;
+
+            atRisk.forEach((s, i) => {
+                const gradScore = calculateGraduationScore(s);
+                const risk = getRiskLevel(s);
+                report += `${i + 1}. ${s.name}\n`;
+                report += `   - Điểm TB TN: ${gradScore}\n`;
+                report += `   - Mức độ: ${risk === 'danger' ? '🚨 NGUY CƠ CAO' : '⚠️ CẦN LƯU Ý'}\n`;
+                report += `   - Phụ huynh: ${s.parentName || 'Chưa cập nhật'}\n`;
+                report += `   - SĐT: ${s.parentPhone || 'Chưa cập nhật'}\n\n`;
+            });
+
+            const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CanhBao_${config.class_name || '12A9'}_${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Đã xuất báo cáo!');
+        }
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            
+            toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-xl shadow-lg z-50 slide-in ${
+                type === 'error' ? 'bg-red-500' : 'bg-green-500'
+            } text-white`;
+            toastMsg.textContent = message;
+            toast.classList.remove('hidden');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Normalize Vietnamese text for matching
+        function normalizeText(text) {
+            return String(text || '')
+                .toLowerCase()
+                .trim()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^\w\s]/g, '');
+        }
+
+        // Find column index - EXACT MATCHING
+        function findColumnIndex(headers, keywords) {
+            const normalized = headers.map(h => normalizeText(h));
+            
+            for (const keyword of keywords) {
+                const keywordNorm = normalizeText(keyword);
+                const idx = normalized.findIndex(h => h === keywordNorm || h.includes(keywordNorm));
+                if (idx !== -1) return idx;
+            }
+            return -1;
+        }
+
+        // Parse TSV/CSV with auto-detection
+        function parseCSV(text) {
+            const lines = text.split('\n').filter(l => l.trim());
+            if (lines.length < 2) {
+                throw new Error('File không đủ dữ liệu (phải có header + ít nhất 1 dòng dữ liệu)');
+            }
+
+            // Auto-detect delimiter
+            const firstLine = lines[0];
+            const tabCount = (firstLine.match(/\t/g) || []).length;
+            const commaCount = (firstLine.match(/,/g) || []).length;
+            const semicolonCount = (firstLine.match(/;/g) || []).length;
+            
+            let delimiter = '\t';
+            if (commaCount > tabCount && commaCount > semicolonCount) delimiter = ',';
+            else if (semicolonCount > tabCount && semicolonCount > commaCount) delimiter = ';';
+
+            console.log(`📋 Phát hiện delimiter: "${delimiter === '\t' ? 'TAB' : delimiter}"`);
+
+            // Parse headers
+            const headers = firstLine.split(delimiter).map(h => h.trim());
+            console.log('📍 Headers:', headers);
+
+            // Find name column - CRITICAL
+            let nameIndex = findColumnIndex(headers, ['ho ten', 'hoten', 'ten', 'ho', 'name', 'student name', 'ten hoc sinh']);
+            
+            if (nameIndex === -1) {
+                throw new Error(`❌ Không tìm thấy cột "Họ tên" hoặc "Tên"\n\nCác cột tìm thấy: ${headers.join(', ')}\n\nVui lòng kiểm tra lại file Excel`);
+            }
+
+            console.log(`✅ Tìm thấy cột tên tại vị trí ${nameIndex}`);
+
+            // Parse data rows
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const values = line.split(delimiter).map(v => v.trim());
+                const name = values[nameIndex];
+
+                if (!name) continue;
+
+                rows.push({
+                    values,
+                    headers,
+                    name,
+                    lineNum: i + 1
+                });
+            }
+
+            console.log(`📊 Phân tích xong: ${rows.length} học sinh`);
+            return { rows, headers, nameIndex };
+        }
+
+        // Get value from row by column name
+        function getValueByColumn(row, columnNames) {
+            for (const colName of columnNames) {
+                const idx = row.headers.findIndex(h => normalizeText(h) === normalizeText(colName));
+                if (idx !== -1 && row.values[idx]) {
+                    return row.values[idx];
+                }
+            }
+            return '';
+        }
+
+        function handleFileImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    // const result = parseCSV(event.target.result);
+                  const data = new Uint8Array(event.target.result);
+                    const workbook = XLSX.read(data, {type:'array'});
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    console.log(rows);
+
+                if (!rows || rows.length === 0) {
+                showToast('❌ Không tìm thấy dữ liệu trong file!', 'error');
+                 return;
+                    }
+           importedData = rows.map(r => {
+
+ const scores = [
+  parseFloat(r["toán"]) || 0,
+  parseFloat(r["văn"]) || 0,
+  parseFloat(r["anh"]) || 0,
+  parseFloat(r["lý"]) || 0,
+  parseFloat(r["hóa"]) || 0,
+  parseFloat(r["sinh"]) || 0,
+  parseFloat(r["sử"]) || 0,
+  parseFloat(r["địa"]) || 0,
+  parseFloat(r["ktpl"]) || 0
+ ];
+
+ const tbm = (scores.reduce((a,b)=>a+b,0) / scores.length).toFixed(2);
+
+ return {
+  name: r["tên"] || "",
+  toan: scores[0],
+  van: scores[1],
+  anh: scores[2],
+  ly: scores[3],
+  hoa: scores[4],
+  sinh: scores[5],
+  su: scores[6],
+  dia: scores[7],
+  ktpl: scores[8],
+  tbm: tbm
+ };
+
+});      
+/*importedData = rows.map(r => {
+
+    const toan = parseFloat(r["Toán"] || r["toán"] || 0);
+    const van  = parseFloat(r["Văn"] || r["văn"] || 0);
+    const anh  = parseFloat(r["Anh"] || r["anh"] || 0);
+    const ly   = parseFloat(r["Lý"] || r["lý"] || 0);
+    const hoa  = parseFloat(r["Hóa"] || r["hóa"] || 0);
+    const sinh = parseFloat(r["Sinh"] || r["sinh"] || 0);
+    const su   = parseFloat(r["Sử"] || r["sử"] || 0);
+    const dia  = parseFloat(r["Địa"] || r["địa"] || 0);
+    const ktpl = parseFloat(r["Ktpl"] || r["ktpl"] || 0);
+
+    const tong = toan + van + anh + ly + hoa + sinh + su + dia + ktpl;
+    const tbm = (tong / 9).toFixed(2);
+
+    return {
+        name: r["Tên"] || r["tên"] || "",
+        toan, van, anh, ly, hoa, sinh, su, dia, ktpl,
+        tbm
+    };
+
+});*/
+                    // Show preview
+                    const preview = document.getElementById('preview-tbody');
+                    preview.innerHTML = importedData.slice(0, 5).map((row, idx) => `
+                        <tr class="border-b border-white/10 text-xs">
+                            <td class="py-1 px-2">${idx + 1}</td>
+                            <td class="py-1 px-2">${row.name}</td>
+                            <td class="py-1 px-2 text-gray-400">${importedData.length > 5 ? (idx === 4 ? `+${importedData.length - 5} HS khác` : '') : ''}</td>
+                        </tr>
+                    `).join('');
+
+                    document.getElementById('import-preview').classList.remove('hidden');
+                    document.getElementById('import-btn').classList.remove('hidden');
+                    showToast(`✅ Tìm thấy ${importedData.length} học sinh`);
+                } catch (error) {
+                    showToast(`❌ Lỗi: ${error.message}`, 'error');
+                }
+            }
+            reader.readAsArrayBuffer(file);
+                    }
+
+        async function confirmImport() {
+            if (importedData.length === 0) {
+                showToast('❌ Không có dữ liệu để import!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('import-btn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Đang import...';
+
+            let success = 0;
+            const errors = [];
+
+            for (let idx = 0; idx < importedData.length; idx++) {
+                if (students.length + success >= 999) {
+                    errors.push('Đã đạt giới hạn 999 học sinh');
+                    break;
+                }
+
+                const row = importedData[idx];
+
+                try {
+                    const parseScore = (val) => {
+                        if (!val) return 0;
+                        const trimmed = String(val).trim().replace(',', '.');
+                        const n = parseFloat(trimmed);
+                        if (isNaN(n)) return 0;
+                        return Math.min(10, Math.max(0, n));
+                    };
+
+                    const parsePercent = (val) => {
+                        if (!val) return 100;
+                        const trimmed = String(val).trim();
+                        const n = parseInt(trimmed);
+                        if (isNaN(n)) return 100;
+                        return Math.min(100, Math.max(0, n));
+                    };
+
+                    // Map subjects by EXACT column name
+                    const student = {
+                        id: Date.now().toString() + Math.random(),
+                        name: row.name || 'Không có tên',
+                        studentId: getValueByColumn(row, ['mã hs', 'ma hs', 'id', 'ma']) || '',
+                        math: parseScore(getValueByColumn(row, ['toán', 'toan', 'math'])),
+                        literature: parseScore(getValueByColumn(row, ['văn', 'van', 'ngu van', 'ngu vẫn'])),
+                        english: parseScore(getValueByColumn(row, ['anh', 'english', 'tiếng anh', 'tieng anh'])),
+                        physics: parseScore(getValueByColumn(row, ['lý', 'ly', 'vật lý', 'vat ly'])),
+                        chemistry: parseScore(getValueByColumn(row, ['hóa', 'hoa', 'chemistry'])),
+                        biology: parseScore(getValueByColumn(row, ['sinh', 'biology'])),
+                        history: parseScore(getValueByColumn(row, ['sử', 'su', 'lịch sử', 'lich su'])),
+                        geography: parseScore(getValueByColumn(row, ['địa', 'dia', 'địa lý', 'dia ly'])),
+                        ktpl: parseScore(getValueByColumn(row, ['ktpl', 'gdcd', 'kinh tế pháp lý'])),
+                        attendance: parsePercent(getValueByColumn(row, ['chuyên cần', 'chuyen can', 'attendance', 'cc', '%'])),
+                        discipline: 0,
+                        hollandCode: '',
+                        parentPhone: getValueByColumn(row, ['sdt', 'phone', 'số điện thoại', 'so dien thoai']) || '',
+                        parentName: getValueByColumn(row, ['phụ huynh', 'phu huynh', 'tên phụ huynh', 'ten phu huynh']) || '',
+                        notes: getValueByColumn(row, ['ghi chú', 'ghi chu', 'notes']) || '',
+                        createdAt: new Date().toISOString()
+                    };
+
+                    console.log(`📝 Import row ${idx + 1}:`, student.name, student);
+
+                    const result = await window.dataSdk.create(student);
+                    if (result.isOk) {
+                        success++;
+                    } else {
+                        errors.push(`${row.name}: ${result.error?.message || 'Lỗi không xác định'}`);
+                    }
+                } catch (e) {
+                    errors.push(`${row.name}: ${e.message}`);
+                }
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '✅ Import';
+            document.getElementById('file-input').value = '';
+
+            if (success > 0) {
+                showToast(`✅ Import ${success}/${importedData.length} học sinh thành công!`);
+                document.getElementById('import-preview').classList.add('hidden');
+                document.getElementById('import-btn').classList.add('hidden');
+                importedData = [];
+
+                if (errors.length > 0 && errors.length <= 3) {
+                    setTimeout(() => {
+                        showToast(`⚠️ Lỗi: ${errors.join('; ')}`, 'error');
+                    }, 1000);
+                }
+            } else {
+                showToast('❌ Import không thành công!', 'error');
+            }
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d7d2a8a562f0723',t:'MTc3Mjc1NjEyOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
